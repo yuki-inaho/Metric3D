@@ -95,6 +95,9 @@ def do_train(local_rank: int, cfg: dict):
         model = torch.nn.DataParallel(model.cuda())
     
     # init automatic mix precision training
+    amp_dtype = torch.bfloat16 if is_bf16_supported() else torch.float16
+    if main_process():
+        logger.info('Using %s for CUDA autocast.', amp_dtype)
     # if 'AMP' in cfg.runner.type:
     #     loss_scaler = NativeScalerWithGradNormCount()
     # else:
@@ -323,7 +326,7 @@ def train_by_iters_amp(cfg, model, optimizer, lr_scheduler, train_dataloader, va
 
             data = to_cuda(data)
 
-            with torch.cuda.amp.autocast(dtype=torch.bfloat16):
+            with torch.cuda.amp.autocast(dtype=amp_dtype):
                 pred_depth, losses_dict, conf = model(data)
 
             total_loss = losses_dict['total_loss'] / acc_batch
@@ -524,6 +527,3 @@ def set_random_crop_size_for_iter(dataloader: torch.utils.data.dataloader.DataLo
         for j in range(len(dataloader.dataset.datasets[i].datasets)):
             dataloader.dataset.datasets[i].datasets[j].set_random_crop_size(crop_size)
     return crop_size
-
-    
-    

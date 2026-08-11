@@ -221,7 +221,39 @@ Our models also show powerful performance on normal benchmarks.
 [//]: # ([2011_10_03_drive_0042]&#40;https://drive.google.com/file/d/1Vw59F8nN5ApWdLeGKXvYgyS9SNKHKy4x/view?usp=drive_link&#41;)
 
 ## 🔨 Installation
-### One-line Installation
+### uv environment (GTX 1070)
+The `gtx1070` branch pins the CUDA 11.8 PyTorch stack used to validate
+Metric3Dv2 inference on an NVIDIA GTX 1070. It targets Linux x86_64 with
+Python 3.10.
+
+```bash
+uv sync
+uv run python hubconf.py
+```
+
+The demo downloads the Metric3Dv2 ViT-Small checkpoint to the PyTorch cache on
+its first run, then reports depth evaluation results and writes `normal_vis.png`.
+
+#### Surface-normal export CLI
+
+Export visualized surface normals from one RGB image or a directory:
+
+```bash
+uv run python scripts/export_metric3dv2_normals.py \
+  --input ./input_images \
+  --output-dir ./outputs/metric3dv2_normals
+```
+
+The exporter writes normal-map PNGs, float32 normal arrays, confidence maps,
+side-by-side summaries, and JSON manifests. Source filenames and paths are not
+stored by default; outputs use anonymous IDs such as `frame_000001`. Use
+`--preserve-names` only when retaining input filenames is intentional. Add
+`--include-input-hash` only when source fingerprints are needed. Add
+`--normal-encoding d2nt` to use the same visualization sign convention as D2NT.
+For experimental inference from a grayscale or IR image, add
+`--input-mode grayscale`; the single channel is replicated to three channels.
+
+### pip environment
 For the ViT models, use the following environment：
 ```bash
 pip install -r requirements_v2.txt

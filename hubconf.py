@@ -180,7 +180,8 @@ if __name__ == '__main__':
 
   ###################### canonical camera space ######################
   # inference
-  model = torch.hub.load('yvanyin/metric3d', 'metric3d_vit_small', pretrain=True)
+  # Load this checkout so GPU compatibility fixes in the active branch are used.
+  model = torch.hub.load(metric3d_dir, 'metric3d_vit_small', source='local', pretrain=True)
   model.cuda().eval()
   with torch.no_grad():
     pred_depth, confidence, output_dict = model.inference({'input': rgb})

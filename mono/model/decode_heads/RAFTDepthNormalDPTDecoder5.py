@@ -216,7 +216,9 @@ def compute_depth_expectation(prob, depth_values):
     return depth
 
 def interpolate_float32(x, size=None, scale_factor=None, mode='nearest', align_corners=None):
-    with torch.autocast(device_type='cuda', dtype=torch.bfloat16, enabled=False):
+    # dtype is intentionally omitted: even a disabled bfloat16 autocast context
+    # is rejected on Pascal GPUs such as the GTX 1070, which do not support BF16.
+    with torch.autocast(device_type='cuda', enabled=False):
         return F.interpolate(x.float(), size=size, scale_factor=scale_factor, mode=mode, align_corners=align_corners)
 
 # def upflow8(flow, mode='bilinear'):
@@ -225,7 +227,7 @@ def interpolate_float32(x, size=None, scale_factor=None, mode='nearest', align_c
 
 def upflow4(flow, mode='bilinear'):
     new_size = (4 * flow.shape[2], 4 * flow.shape[3])
-    with torch.autocast(device_type='cuda', dtype=torch.bfloat16, enabled=False):
+    with torch.autocast(device_type='cuda', enabled=False):
         return  F.interpolate(flow, size=new_size, mode=mode, align_corners=True)
 
 def coords_grid(batch, ht, wd):
@@ -1004,7 +1006,7 @@ if __name__ == "__main__":
         from mmcv.utils import Config
     except:
         from mmengine import Config
-    cfg = Config.fromfile('/cpfs01/shared/public/users/mu.hu/monodepth/mono/configs/RAFTDecoder/vit.raft.full2t.py')
+    cfg = Config.fromfile("mono/configs/HourglassDecoder/vit.raft5.small.py")
     cfg.model.decode_head.in_channels = [384, 384, 384, 384]
     cfg.model.decode_head.feature_channels = [96, 192, 384, 768]
     cfg.model.decode_head.decoder_channels = [48, 96, 192, 384, 384]
@@ -1027,7 +1029,5 @@ if __name__ == "__main__":
     decoder = RAFTDepthNormalDPT5(cfg).cuda()
     output = decoder(vit_feature)
     temp = 1
-
-
 
 

@@ -3,3 +3,6 @@ show_dirs
 *__pycache__*
 test_dataloader_*
 *.onnx
+normal_vis.png
+.venv/
+/outputs/
